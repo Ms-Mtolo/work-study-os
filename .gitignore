@@ -1,0 +1,49 @@
+## .NET / Visual Studio / MAUI ignore rules
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+out/
+publish/
+
+# Visual Studio & Rider user-specific files
+.vs/
+.idea/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# User secrets & local environment files (NEVER commit secrets!)
+appsettings.*.local.json
+appsettings.Local.json
+.env
+.env.*
+
+# Test results & coverage
+TestResults/
+[Cc]overage/
+coverage*.xml
+coverage*.json
+
+# NuGet & workloads
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# MAUI / Android / iOS build artifacts
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# OS metadata
+.DS_Store
+Thumbs.db

@@ -1,0 +1,14 @@
+@* Placeholder card for a subject. Your designed UI will replace this. *@
+<div class="wso-card">
+    <h3>@Subject.Name</h3>
+    @if (!string.IsNullOrWhiteSpace(Subject.Code))
+    {
+        <p class="wso-muted">@Subject.Code</p>
+    }
+    <ProgressBar Percent="@Percent" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SubjectResponse Subject { get; set; } = default!;
+    [Parameter] public double Percent { get; set; }
+}

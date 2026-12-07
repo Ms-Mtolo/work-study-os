@@ -1,0 +1,27 @@
+/* Minimal placeholder styles shared by Web + MAUI (Android/iOS).
+   Your designed UI will replace these. */
+body { font-family: system-ui, -apple-system, sans-serif; margin: 0; color: #111827; background: #f9fafb; }
+.wso-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.wso-header { display: flex; align-items: baseline; gap: 12px; padding: 16px 24px; background: #111827; color: #fff; }
+.wso-brand { color: #fff; font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+.wso-tagline { color: #9ca3af; font-size: 0.875rem; }
+.wso-body { display: flex; flex: 1; }
+.wso-nav { width: 200px; background: #1f2937; display: flex; flex-direction: column; padding: 16px; gap: 4px; }
+.wso-nav a { color: #d1d5db; text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+.wso-nav a.active, .wso-nav a:hover { background: #374151; color: #fff; }
+.wso-main { flex: 1; padding: 24px; max-width: 960px; }
+.wso-hero { padding: 48px 0; }
+.wso-hero h1 { font-size: 2.25rem; margin-bottom: 8px; }
+.wso-hero p { color: #6b7280; font-size: 1.125rem; }
+.wso-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.wso-btn { display: inline-block; background: #4f46e5; color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; border: none; cursor: pointer; }
+.wso-input { display: block; width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; box-sizing: border-box; }
+.wso-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 4px; }
+.wso-error { color: #dc2626; }
+.wso-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; background: #fff; }
+.wso-muted { color: #6b7280; font-size: 0.875rem; }
+.wso-empty { text-align: center; padding: 32px 16px; color: #6b7280; }
+.wso-empty-title { font-weight: 600; color: #111827; margin-bottom: 4px; }
+.wso-progress { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+.wso-progress-fill { height: 100%; background: #4f46e5; border-radius: 999px; }
+.wso-progress-label { font-size: 0.75rem; color: #6b7280; }

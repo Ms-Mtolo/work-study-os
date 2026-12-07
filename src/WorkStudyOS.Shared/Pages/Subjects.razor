@@ -1,0 +1,34 @@
+@page "/subjects"
+@inject ApiClient Api
+
+<PageTitle>Subjects — WorkStudy OS</PageTitle>
+
+<h1>Subjects</h1>
+
+@if (_subjects is null)
+{
+    <p>Loading…</p>
+}
+else if (_subjects.Count == 0)
+{
+    <EmptyState Title="No subjects yet" Message="Add your first subject to start planning." />
+}
+else
+{
+    <div class="wso-grid">
+        @foreach (var s in _subjects)
+        {
+            <SubjectCard Subject="@s" />
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<SubjectResponse>? _subjects;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _subjects = await Api.GetSubjectsAsync(); }
+        catch { _subjects = new List<SubjectResponse>(); }
+    }
+}

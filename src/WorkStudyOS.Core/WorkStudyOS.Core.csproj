@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WorkStudyOS.Core</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    Core has NO package or project dependencies on purpose.
+    It contains only domain entities, enums, DTOs and the scheduling engine.
+    This keeps the scheduling logic testable in isolation (Architecture Rule 9).
+  -->
+
+</Project>
