@@ -1,12 +1,16 @@
-@* Placeholder card for a subject. Your designed UI will replace this. *@
-<div class="wso-card">
-    <h3>@Subject.Name</h3>
-    @if (!string.IsNullOrWhiteSpace(Subject.Code))
-    {
-        <p class="wso-muted">@Subject.Code</p>
-    }
+<article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+        <div>
+            <h3 class="font-title text-title-md text-light-on-surface">@Subject.Name</h3>
+            @if (!string.IsNullOrWhiteSpace(Subject.Code))
+            {
+                <p class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">@Subject.Code</p>
+            }
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-study-container text-on-study-container font-label text-label-sm tabular-nums">@Percent.ToString("0")%</span>
+    </div>
     <ProgressBar Percent="@Percent" />
-</div>
+</article>
 
 @code {
     [Parameter, EditorRequired] public SubjectResponse Subject { get; set; } = default!;

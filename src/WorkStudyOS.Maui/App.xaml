@@ -4,8 +4,10 @@
              x:Class="WorkStudyOS.Maui.App">
     <Application.Resources>
         <ResourceDictionary>
-            <Color x:Key="PageBackgroundColor">#F9FAFB</Color>
-            <Color x:Key="PrimaryTextColor">#111827</Color>
+            <Color x:Key="PageBackgroundColor">#F9F9FA</Color>
+            <Color x:Key="PrimaryColor">#003441</Color>
+            <Color x:Key="SecondaryColor">#A04100</Color>
+            <Color x:Key="PrimaryTextColor">#191C1D</Color>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

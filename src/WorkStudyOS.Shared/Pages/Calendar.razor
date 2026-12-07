@@ -1,0 +1,201 @@
+@page "/calendar"
+@inject UserSessionState Session
+
+<PageTitle>Calendar — WorkStudy OS</PageTitle>
+
+<!-- App Shell Header -->
+<header class="px-page-margin pt-5 pb-4 flex flex-col gap-3">
+    <AppShellTopBar />
+    <div class="flex items-center justify-between gap-3">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface">Calendar</h1>
+        <div role="tablist" aria-label="Calendar view" class="grid grid-cols-2 p-1 rounded-md bg-light-surface-container border border-light-outline-variant">
+            <button type="button"
+                    role="tab"
+                    aria-selected="@(_viewMode == "agenda" ? "true" : "false")"
+                    @onclick='() => _viewMode = "agenda"'
+                    class="py-1.5 px-3 rounded-sm @(_viewMode == "agenda" ? "bg-light-surface-container-lowest text-light-on-surface" : "bg-transparent text-light-on-surface-variant") transition-colors duration-state-change">
+                <span class="font-label text-label-sm">Agenda</span>
+            </button>
+            <button type="button"
+                    role="tab"
+                    aria-selected="@(_viewMode == "week" ? "true" : "false")"
+                    @onclick='() => _viewMode = "week"'
+                    class="py-1.5 px-3 rounded-sm @(_viewMode == "week" ? "bg-light-surface-container-lowest text-light-on-surface" : "bg-transparent text-light-on-surface-variant") transition-colors duration-state-change">
+                <span class="font-label text-label-sm">Week</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-md">
+
+    <!-- Month Navigator -->
+    <div class="flex items-center justify-between">
+        <button type="button"
+                aria-label="Previous week"
+                @onclick="PreviousWeek"
+                class="w-9 h-9 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+        </button>
+        <h2 class="font-headline text-headline-md text-light-on-surface">@_selectedDate.ToString("MMMM yyyy")</h2>
+        <button type="button"
+                aria-label="Next week"
+                @onclick="NextWeek"
+                class="w-9 h-9 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+        </button>
+    </div>
+
+    <!-- 7-Day Strip -->
+    <div class="grid grid-cols-7 gap-1.5">
+        @for (var i = 0; i < 7; i++)
+        {
+            var date = WeekMonday.AddDays(i);
+            var isSelected = date.Date == _selectedDate.Date;
+            <button type="button"
+                    @onclick="() => SelectDate(date)"
+                    class="@(isSelected
+                        ? "flex flex-col items-center py-2.5 rounded-md bg-light-primary text-light-on-primary"
+                        : "flex flex-col items-center py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface")">
+                <span class="font-label text-label-sm @(isSelected ? string.Empty : "text-light-on-surface-variant")">@date.ToString("ddd")</span>
+                <span class="font-title text-title-md tabular-nums">@date.Day</span>
+            </button>
+        }
+    </div>
+
+    @if (_viewMode == "agenda")
+    {
+        <!-- Selected Date Heading -->
+        <h3 class="font-title text-title-md text-light-on-surface">@_selectedDate.ToString("dddd, d MMMM yyyy")</h3>
+
+        <!-- Timeline -->
+        @{
+            var events = BuildEventsForDate(_selectedDate);
+        }
+        @if (events.Count == 0)
+        {
+            <EmptyState Title="Open day" Message="No shifts, classes, or study sessions scheduled for this day." />
+        }
+        else
+        {
+            <div class="flex flex-col gap-3">
+                @foreach (var ev in events)
+                {
+                    <div class="grid grid-cols-[56px_1fr] gap-3 items-start">
+                        <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums pt-3 text-right">@ev.StartLabel</span>
+                        <div class="@ev.ContainerClass rounded-lg p-3.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-title-md" aria-hidden="true">@ev.Icon</span>
+                                <div>
+                                    <h4 class="font-title text-title-md text-balance">@ev.Title</h4>
+                                    <p class="font-mono text-mono-md tabular-nums">@ev.TimeRange</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest @ev.InkClass font-label text-label-sm">@ev.Category</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <!-- Week overview -->
+        <div class="flex flex-col gap-3">
+            @for (var i = 0; i < 7; i++)
+            {
+                var date = WeekMonday.AddDays(i);
+                var events = BuildEventsForDate(date);
+                <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-title text-title-md text-light-on-surface">@date.ToString("dddd, d MMM")</span>
+                        <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">@events.Count @(events.Count == 1 ? "block" : "blocks")</span>
+                    </div>
+                    @foreach (var ev in events)
+                    {
+                        <div class="@ev.ContainerClass rounded-md px-3 py-2 flex items-center justify-between gap-2">
+                            <span class="font-title text-body-md">@ev.Title</span>
+                            <span class="font-mono text-mono-md tabular-nums">@ev.TimeRange</span>
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+    }
+
+</main>
+
+@code {
+    private sealed record TimelineEvent(
+        TimeSpan SortTime,
+        string StartLabel,
+        string Title,
+        string TimeRange,
+        string Category,
+        string Icon,
+        string ContainerClass,
+        string InkClass);
+
+    private DateTime _selectedDate = new(2026, 12, 7); // Monday, 7 December 2026
+    private string _viewMode = "agenda";
+
+    private DateTime WeekMonday
+    {
+        get
+        {
+            var diff = ((int)_selectedDate.DayOfWeek + 6) % 7;
+            return _selectedDate.Date.AddDays(-diff);
+        }
+    }
+
+    private void SelectDate(DateTime date) => _selectedDate = date.Date;
+    private void PreviousWeek() => _selectedDate = _selectedDate.AddDays(-7);
+    private void NextWeek() => _selectedDate = _selectedDate.AddDays(7);
+
+    private List<TimelineEvent> BuildEventsForDate(DateTime date)
+    {
+        var list = new List<TimelineEvent>();
+
+        foreach (var c in Session.LocalClasses.Where(c => c.Day == date.DayOfWeek))
+        {
+            list.Add(new TimelineEvent(
+                c.StartTime,
+                c.StartTime.ToString(@"hh\:mm"),
+                c.Title,
+                $"{c.StartTime:hh\\:mm} – {c.EndTime:hh\\:mm}",
+                "Class",
+                "school",
+                "bg-class-container text-on-class-container",
+                "text-on-class-container"));
+        }
+
+        foreach (var w in Session.LocalShifts.Where(w => w.Day == date.DayOfWeek))
+        {
+            list.Add(new TimelineEvent(
+                w.StartTime,
+                w.StartTime.ToString(@"hh\:mm"),
+                w.Title,
+                $"{w.StartTime:hh\\:mm} – {w.EndTime:hh\\:mm}",
+                "Work",
+                "work",
+                "bg-work-container text-on-work-container",
+                "text-on-work-container"));
+        }
+
+        foreach (var s in Session.LocalStudySessions.Where(s => s.Start.Date == date.Date))
+        {
+            list.Add(new TimelineEvent(
+                s.Start.TimeOfDay,
+                s.Start.ToString("HH:mm"),
+                s.TopicTitle ?? s.SubjectName,
+                $"{s.Start:HH:mm} – {s.End:HH:mm}",
+                "Study",
+                "menu_book",
+                "bg-study-container text-on-study-container",
+                "text-on-study-container"));
+        }
+
+        return list.OrderBy(e => e.SortTime).ToList();
+    }
+}

@@ -11,13 +11,17 @@ builder.Services.AddRazorComponents()
 // Pre-rendering services on the host matching WorkStudyOS.Web.Client.
 builder.Services.AddSingleton<IFormFactor, FormFactor>();
 builder.Services.AddScoped<TokenStorage>();
+builder.Services.AddScoped<UserSessionState>();
 builder.Services.AddScoped(sp =>
 {
     var http = new HttpClient
     {
         BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5100/")
     };
-    return new ApiClient(http, sp.GetRequiredService<TokenStorage>());
+    return new ApiClient(
+        http,
+        sp.GetRequiredService<TokenStorage>(),
+        sp.GetRequiredService<UserSessionState>());
 });
 
 var app = builder.Build();

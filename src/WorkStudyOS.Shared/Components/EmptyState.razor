@@ -1,9 +1,8 @@
-@* Friendly empty state for lists with no data yet. *@
-<div class="wso-empty">
-    <p class="wso-empty-title">@Title</p>
+<div class="bg-light-surface-container-lowest border border-dashed border-light-outline-variant rounded-lg p-5 text-center flex flex-col items-center gap-1.5">
+    <p class="font-title text-title-md text-light-on-surface">@Title</p>
     @if (!string.IsNullOrWhiteSpace(Message))
     {
-        <p class="wso-empty-message">@Message</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant">@Message</p>
     }
     @ChildContent
 </div>

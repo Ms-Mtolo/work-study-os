@@ -1,0 +1,250 @@
+@page "/schedule"
+@page "/planner"
+@page "/assessments"
+@inject ApiClient Api
+@inject UserSessionState Session
+
+<PageTitle>Schedule &amp; Deadlines — WorkStudy OS</PageTitle>
+
+<!-- App Shell Header -->
+<header class="px-page-margin pt-5 pb-4 flex flex-col gap-3">
+    <AppShellTopBar />
+    <h1 class="font-display text-display-lg-mobile text-light-on-surface">Schedule</h1>
+</header>
+
+<!-- Main Content -->
+<main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-md">
+
+    <!-- Daily Study Limit Progress -->
+    <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+             class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-DEFAULT bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">track_changes</span>
+            </div>
+            <div class="flex-1">
+                <h2 class="font-title text-title-md text-light-on-surface">Study plan</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Daily limit: @(LimitHours.ToString("0.#")) hours</p>
+            </div>
+            <span class="font-mono text-mono-md text-light-primary tabular-nums">@TodayPlannedHours.ToString("0.0") / @LimitHours.ToString("0.0") h</span>
+        </div>
+        <ProgressBar Percent="@ProgressPercent" />
+    </article>
+
+    <!-- Upcoming Deadlines -->
+    <section class="flex flex-col gap-2.5">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Upcoming deadlines</h2>
+        <div class="flex flex-col gap-2">
+            @foreach (var d in Session.LocalDeadlines.OrderBy(x => x.DueDate))
+            {
+                <div class="bg-class-container text-on-class-container rounded-lg p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-DEFAULT bg-light-surface-container-lowest text-on-class-container flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">@d.Icon</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-title text-title-md">@d.Title</h3>
+                        <p class="font-body text-body-sm">@d.DueDate.ToString("dddd, d MMMM")</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-on-class-container font-label text-label-sm tabular-nums shrink-0">@d.HoursBadge</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Generated Study Sessions -->
+    <section class="flex flex-col gap-2.5">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Generated study sessions</h2>
+        <div class="flex flex-col gap-2">
+            @foreach (var s in _sessions)
+            {
+                <div class="bg-study-container text-on-study-container rounded-lg p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-DEFAULT bg-light-surface-container-lowest text-on-study-container flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-title text-title-md">@(s.TopicTitle ?? s.SubjectName)</h3>
+                        <p class="font-mono text-mono-md tabular-nums">@($"{s.Start:ddd d}, {s.Start:HH:mm} – {s.End:HH:mm}")</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-on-study-container font-label text-label-sm shrink-0">Study</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Inline Add Deadline / Add Class Panels -->
+    @if (_activeSheet == "deadline")
+    {
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Add deadline</h2>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg text-light-on-surface">Assessment title</span>
+                <input type="text" @bind="_deadlineTitle" placeholder="e.g. Algorithms Quiz"
+                       class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md outline-none focus:border-light-primary" />
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Due date</span>
+                    <input type="date" @bind="_deadlineDate"
+                           class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Study hours</span>
+                    <input type="number" min="1" max="40" @bind="_deadlineHours"
+                           class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button type="button" @onclick="() => _activeSheet = null"
+                        class="inline-flex items-center justify-center bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant rounded-md px-4 py-3 font-label text-label-lg">
+                    Cancel
+                </button>
+                <button type="button" @onclick="SaveDeadline"
+                        class="inline-flex items-center justify-center bg-light-primary text-light-on-primary rounded-md px-4 py-3 font-label text-label-lg">
+                    Save deadline
+                </button>
+            </div>
+        </section>
+    }
+    else if (_activeSheet == "class")
+    {
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Add class</h2>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg text-light-on-surface">Course name</span>
+                <input type="text" @bind="_classTitle" placeholder="e.g. Software Engineering"
+                       class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md outline-none focus:border-light-primary" />
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Day</span>
+                    <select @bind="_classDay"
+                            class="w-full px-2 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-sm">
+                        @foreach (var d in Enum.GetValues<DayOfWeek>())
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Start</span>
+                    <input type="time" value="@_classStart" @onchange="e => _classStart = e.Value?.ToString() ?? _classStart"
+                           class="w-full px-2 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">End</span>
+                    <input type="time" value="@_classEnd" @onchange="e => _classEnd = e.Value?.ToString() ?? _classEnd"
+                           class="w-full px-2 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button type="button" @onclick="() => _activeSheet = null"
+                        class="inline-flex items-center justify-center bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant rounded-md px-4 py-3 font-label text-label-lg">
+                    Cancel
+                </button>
+                <button type="button" @onclick="SaveClassAsync"
+                        class="inline-flex items-center justify-center bg-light-primary text-light-on-primary rounded-md px-4 py-3 font-label text-label-lg">
+                    Save class
+                </button>
+            </div>
+        </section>
+    }
+    else
+    {
+        <!-- Action Row -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary"
+                    type="button"
+                    @onclick='() => _activeSheet = "deadline"'
+                    class="inline-flex items-center justify-center gap-1.5 bg-light-surface-container-lowest text-light-primary border border-light-primary rounded-md px-4 py-3.5 transition-colors duration-state-change hover:bg-light-surface-container-low">
+                <span class="font-label text-label-lg">Add deadline</span>
+            </button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary"
+                    type="button"
+                    @onclick='() => _activeSheet = "class"'
+                    class="inline-flex items-center justify-center gap-1.5 bg-light-primary text-light-on-primary rounded-md px-4 py-3.5 transition-opacity duration-state-change hover:opacity-90">
+                <span class="font-label text-label-lg">Add class</span>
+            </button>
+        </div>
+    }
+
+</main>
+
+@code {
+    private IReadOnlyList<StudySessionResponse> _sessions = Array.Empty<StudySessionResponse>();
+    private string? _activeSheet;
+
+    private string _deadlineTitle = string.Empty;
+    private DateTime _deadlineDate = new(2026, 12, 18);
+    private int _deadlineHours = 3;
+
+    private string _classTitle = string.Empty;
+    private DayOfWeek _classDay = DayOfWeek.Tuesday;
+    private string _classStart = "10:00";
+    private string _classEnd = "11:30";
+
+    private double LimitHours => Session.DailyStudyLimitMinutes / 60.0;
+    private double TodayPlannedHours => 1.5;
+    private double ProgressPercent => LimitHours <= 0 ? 0 : Math.Min(100, 100.0 * TodayPlannedHours / LimitHours);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (Api.IsAuthenticated)
+            {
+                var remote = await Api.GetWeekAsync(DateTime.UtcNow.Date);
+                if (remote.Count > 0)
+                {
+                    _sessions = remote;
+                    return;
+                }
+            }
+        }
+        catch
+        {
+            // Fallback to local sessions below.
+        }
+
+        _sessions = Session.LocalStudySessions;
+    }
+
+    private void SaveDeadline()
+    {
+        if (string.IsNullOrWhiteSpace(_deadlineTitle)) return;
+        Session.AddDeadline(new DeadlineItem(
+            Guid.NewGuid(),
+            _deadlineTitle.Trim(),
+            AssessmentType.Test,
+            _deadlineDate,
+            Math.Max(60, _deadlineHours * 60)));
+        _deadlineTitle = string.Empty;
+        _activeSheet = null;
+    }
+
+    private async Task SaveClassAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_classTitle)) return;
+        var start = TimeSpan.TryParse(_classStart, out var s) ? s : new TimeSpan(10, 0, 0);
+        var end = TimeSpan.TryParse(_classEnd, out var e) && e > start ? e : start.Add(TimeSpan.FromMinutes(90));
+
+        Session.AddClass(new ClassItem(_classDay.ToString(), _classDay, _classTitle.Trim(), start, end));
+
+        if (Api.IsAuthenticated)
+        {
+            var isoDay = _classDay == DayOfWeek.Sunday ? 7 : (int)_classDay;
+            var today = DateTime.UtcNow.Date;
+            try
+            {
+                await Api.AddAvailabilityBlockAsync(new AvailabilityBlockCreateRequest(
+                    BlockType.Class, _classTitle.Trim(), today.Add(start), today.Add(end), true, isoDay));
+            }
+            catch
+            {
+                // Local state already updated.
+            }
+        }
+
+        _classTitle = string.Empty;
+        _activeSheet = null;
+    }
+}

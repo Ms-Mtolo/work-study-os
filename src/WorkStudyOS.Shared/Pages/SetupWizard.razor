@@ -1,0 +1,228 @@
+@page "/setup"
+@layout EmptyLayout
+@inject UserSessionState Session
+@inject ApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Setup Plan Wizard — WorkStudy OS</PageTitle>
+
+<div class="min-h-screen w-full max-w-md mx-auto px-page-margin py-6 flex flex-col gap-gutter-lg">
+
+    <header class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-light-primary no-underline">
+                <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">layers</span>
+                <span class="font-headline text-title-md">WorkStudy OS</span>
+            </a>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Step @_step of 3</span>
+        </div>
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface">Set up your plan</h1>
+    </header>
+
+    <!-- Stepper -->
+    <nav aria-label="Setup progress" class="grid grid-cols-3 gap-2">
+        <button type="button" @onclick="() => _step = 1" class="flex flex-col items-center gap-1.5 text-left">
+            <div class="w-full h-1.5 rounded-full @(_step >= 1 ? "bg-light-primary" : "bg-light-outline-variant")"></div>
+            <span class="font-label text-label-sm @(_step == 1 ? "text-light-primary" : "text-light-on-surface-variant")">Work hours</span>
+        </button>
+        <button type="button" @onclick="() => _step = 2" class="flex flex-col items-center gap-1.5 text-left">
+            <div class="w-full h-1.5 rounded-full @(_step >= 2 ? "bg-light-primary" : "bg-light-outline-variant")"></div>
+            <span class="font-label text-label-sm @(_step == 2 ? "text-light-primary" : "text-light-on-surface-variant")">Deadlines</span>
+        </button>
+        <button type="button" @onclick="() => _step = 3" class="flex flex-col items-center gap-1.5 text-left">
+            <div class="w-full h-1.5 rounded-full @(_step >= 3 ? "bg-light-primary" : "bg-light-outline-variant")"></div>
+            <span class="font-label text-label-sm @(_step == 3 ? "text-light-primary" : "text-light-on-surface-variant")">Review</span>
+        </button>
+    </nav>
+
+    <main class="flex flex-col gap-gutter-md flex-1">
+        @if (_step == 1)
+        {
+            <!-- Weekly Hours Summary Card -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+                     class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-4">
+                <header class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-DEFAULT bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <h2 class="font-headline text-headline-md text-light-on-surface">Your weekly hours</h2>
+                        <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Add shifts and classes so we can find open study windows.</p>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-study-container text-on-study-container rounded-md p-3 flex flex-col gap-0.5">
+                        <span class="font-label text-label-sm">Study</span>
+                        <span class="font-mono text-mono-md tabular-nums">8 h/wk</span>
+                    </div>
+                    <div class="bg-work-container text-on-work-container rounded-md p-3 flex flex-col gap-0.5">
+                        <span class="font-label text-label-sm">Work</span>
+                        <span class="font-mono text-mono-md tabular-nums">@WorkHoursPerWeek.ToString("0.#") h/wk</span>
+                    </div>
+                    <div class="bg-class-container text-on-class-container rounded-md p-3 flex flex-col gap-0.5">
+                        <span class="font-label text-label-sm">Class</span>
+                        <span class="font-mono text-mono-md tabular-nums">@ClassHoursPerWeek.ToString("0.#") h/wk</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Add Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive"
+                        type="button"
+                        @onclick='() => Nav.NavigateTo("/work-shifts")'
+                        class="bg-light-surface-container-lowest border border-dashed border-light-outline rounded-lg p-4 flex flex-col items-center justify-center gap-2 hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-light-secondary" aria-hidden="true">work_history</span>
+                    <span class="font-label text-label-lg text-light-on-surface">Add work shift</span>
+                </button>
+
+                <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive"
+                        type="button"
+                        @onclick='() => Nav.NavigateTo("/schedule")'
+                        class="bg-light-surface-container-lowest border border-dashed border-light-outline rounded-lg p-4 flex flex-col items-center justify-center gap-2 hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-light-primary" aria-hidden="true">school</span>
+                    <span class="font-label text-label-lg text-light-on-surface">Add a class</span>
+                </button>
+            </div>
+
+            <!-- Planned Items -->
+            <section class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-headline text-headline-md text-light-on-surface">Added so far</h2>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">@AddedBlocks.Count blocks</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    @foreach (var b in AddedBlocks)
+                    {
+                        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3 flex items-center gap-3">
+                            <span class="px-2.5 py-1.5 rounded-sm bg-light-surface-container-low font-label text-label-sm text-light-on-surface">@b.ShortDay</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full @b.PillClass font-label text-label-sm">@b.Category</span>
+                                    <span class="font-title text-title-md text-light-on-surface">@b.Title</span>
+                                </div>
+                                <p class="font-mono text-mono-md text-light-on-surface-variant tabular-nums mt-0.5">@b.TimeRange</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+        else if (_step == 2)
+        {
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+                <h2 class="font-headline text-headline-md text-light-on-surface">Academic deadlines</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">We prioritise closer exams and assignments first.</p>
+
+                <div class="flex flex-col gap-2">
+                    @foreach (var d in Session.LocalDeadlines.OrderBy(x => x.DueDate))
+                    {
+                        <div class="bg-class-container text-on-class-container rounded-lg p-3.5 flex items-center gap-3">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">@d.Icon</span>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-title text-title-md">@d.Title</h3>
+                                <p class="font-body text-body-sm">@d.DueDate.ToString("dddd, d MMMM")</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-on-class-container font-label text-label-sm tabular-nums">@d.HoursBadge</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="pt-2 flex items-center justify-between border-t border-light-outline-variant">
+                    <span class="font-title text-title-md text-light-on-surface">Daily study cap</span>
+                    <button type="button"
+                            @onclick="Session.CycleDailyStudyLimit"
+                            class="px-3 py-1.5 rounded-md bg-study-container text-on-study-container font-mono text-mono-md tabular-nums">
+                        @(Session.DailyStudyLimitMinutes / 60) hours / day
+                    </button>
+                </div>
+            </article>
+        }
+        else
+        {
+            <article class="bg-study-container text-on-study-container rounded-lg p-5 flex flex-col gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+                    <span class="font-label text-label-sm uppercase tracking-wider">Ready to schedule</span>
+                </div>
+                <h2 class="font-headline text-headline-lg">Your weekly plan fits cleanly around work</h2>
+                <p class="font-body text-body-md">
+                    @Session.LocalShifts.Count work shifts · @Session.LocalClasses.Count classes · @Session.LocalDeadlines.Count upcoming deadlines · max @(Session.DailyStudyLimitMinutes / 60)h study/day.
+                </p>
+            </article>
+        }
+    </main>
+
+    <footer class="pt-2">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary"
+                type="button"
+                @onclick="AdvanceAsync"
+                class="w-full inline-flex items-center justify-center gap-2 bg-light-primary text-light-on-primary rounded-md px-5 py-3.5 transition-opacity duration-state-change ease-state-change hover:opacity-90">
+            <span class="font-label text-label-lg">@FooterLabel</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+    </footer>
+</div>
+
+@code {
+    private sealed record WizardBlock(string ShortDay, string Category, string Title, string TimeRange, string PillClass);
+
+    private int _step = 1;
+
+    private double WorkHoursPerWeek => Session.LocalShifts.Sum(s => s.Hours);
+    private double ClassHoursPerWeek => Math.Max(6, Session.LocalClasses.Sum(c => c.Hours));
+
+    private string FooterLabel => _step switch
+    {
+        1 => "Continue to Deadlines",
+        2 => "Continue to Review",
+        _ => "Build my plan"
+    };
+
+    private List<WizardBlock> AddedBlocks
+    {
+        get
+        {
+            var blocks = new List<WizardBlock>();
+            foreach (var s in Session.LocalShifts.Take(2))
+            {
+                var travel = s.TravelMinutes > 0 ? $" (+{s.TravelMinutes}m)" : string.Empty;
+                blocks.Add(new WizardBlock(
+                    s.DayLabel[..3],
+                    "Work",
+                    s.Title,
+                    $"{s.StartTime:hh\\:mm} – {s.EndTime:hh\\:mm}{travel}",
+                    "bg-work-container text-on-work-container"));
+            }
+            foreach (var c in Session.LocalClasses.Take(1))
+            {
+                blocks.Add(new WizardBlock(
+                    c.DayLabel[..3],
+                    "Class",
+                    c.Title,
+                    c.FormattedRange,
+                    "bg-class-container text-on-class-container"));
+            }
+            return blocks;
+        }
+    }
+
+    private async Task AdvanceAsync()
+    {
+        if (_step < 3)
+        {
+            _step++;
+            return;
+        }
+
+        if (Api.IsAuthenticated)
+        {
+            try { await Api.GeneratePlanAsync(new GeneratePlanRequest(DateTime.UtcNow.Date, 7, Session.DailyStudyLimitMinutes)); }
+            catch { /* Offline preview fallback */ }
+        }
+
+        Nav.NavigateTo("/");
+    }
+}

@@ -1,23 +1,24 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject UserSessionState Session
 
-<div class="wso-shell">
-    <header class="wso-header">
-        <a class="wso-brand" href="/">WorkStudy OS</a>
-        <span class="wso-tagline">Study around your work shifts, not instead of it.</span>
-    </header>
-    <div class="wso-body">
-        <nav class="wso-nav">
-            <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
-            <NavLink href="/dashboard">Dashboard</NavLink>
-            <NavLink href="/availability">Availability</NavLink>
-            <NavLink href="/subjects">Subjects</NavLink>
-            <NavLink href="/assessments">Assessments</NavLink>
-            <NavLink href="/planner">Planner</NavLink>
-            <NavLink href="/login">Login</NavLink>
-            <NavLink href="/register">Register</NavLink>
-        </nav>
-        <main class="wso-main">
-            @Body
-        </main>
+<div class="@(Session.IsDarkMode ? "dark" : string.Empty)">
+    <div class="min-h-screen w-full max-w-md mx-auto flex flex-col bg-light-surface text-light-on-surface font-body antialiased">
+        @Body
+        <BottomNav />
     </div>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.OnChange += HandleSessionChanged;
+    }
+
+    private void HandleSessionChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Session.OnChange -= HandleSessionChanged;
+    }
+}

@@ -1,0 +1,108 @@
+@page "/profile"
+@inject UserSessionState Session
+@inject NavigationManager Nav
+
+<PageTitle>Profile &amp; Settings — WorkStudy OS</PageTitle>
+
+<!-- App Shell Header -->
+<header class="px-page-margin pt-5 pb-4 flex flex-col gap-3">
+    <AppShellTopBar />
+    <h1 class="font-display text-display-lg-mobile text-light-on-surface">Profile</h1>
+</header>
+
+<!-- Main Content -->
+<main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-md">
+
+    <!-- Identity Card -->
+    <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+             class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex items-center gap-4">
+        <div class="w-16 h-16 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="font-display text-display-lg-mobile">@Session.AvatarInitial</span>
+        </div>
+        <div class="flex flex-col gap-2">
+            <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface">@Session.DisplayName</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">@Session.Email</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-study-container text-on-study-container font-label text-label-sm">Study</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-work-container text-on-work-container font-label text-label-sm">Work</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-class-container text-on-class-container font-label text-label-sm">Class</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- Weekly Progress -->
+    <section class="flex flex-col gap-2.5">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Weekly progress</h2>
+        <div class="grid grid-cols-2 gap-3">
+            <div class="bg-study-container text-on-study-container rounded-lg p-4 flex flex-col gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-mono text-headline-md tabular-nums">7h 0m</span>
+                </div>
+                <span class="font-label text-label-sm">Planned Study</span>
+            </div>
+            <div class="bg-work-container text-on-work-container rounded-lg p-4 flex flex-col gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_available</span>
+                    <span class="font-mono text-headline-md tabular-nums">5</span>
+                </div>
+                <span class="font-label text-label-sm">Sessions</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Settings Group -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg divide-y divide-light-outline-variant overflow-hidden">
+        <button type="button"
+                @onclick="Session.ToggleReminders"
+                class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">notifications</span>
+                <span class="font-title text-title-md text-light-on-surface">Reminders</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">@(Session.RemindersEnabled ? "On" : "Off")</span>
+                <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+        </button>
+
+        <button type="button"
+                @onclick='() => Nav.NavigateTo("/setup")'
+                class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">tune</span>
+                <span class="font-title text-title-md text-light-on-surface">Study preferences</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">@(Session.DailyStudyLimitMinutes / 60)h/day</span>
+                <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+        </button>
+
+        <div class="w-full px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">dark_mode</span>
+                <span class="font-title text-title-md text-light-on-surface">Dark Mode</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox"
+                       checked="@Session.IsDarkMode"
+                       @onchange="OnDarkModeToggled"
+                       class="sr-only peer"
+                       aria-label="Toggle Dark Mode" />
+                <div class="w-11 h-6 bg-light-surface-container-high rounded-full peer peer-checked:bg-light-primary transition-colors duration-state-change after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-light-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></div>
+            </label>
+        </div>
+    </section>
+
+</main>
+
+@code {
+    private void OnDarkModeToggled(ChangeEventArgs e)
+    {
+        var enabled = e.Value is bool b && b;
+        Session.SetDarkMode(enabled);
+    }
+}

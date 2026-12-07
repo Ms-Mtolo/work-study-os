@@ -1,0 +1,22 @@
+@inject ApiClient Api
+@inject NavigationManager Nav
+
+<div class="flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 text-light-primary no-underline">
+        <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">layers</span>
+        <span class="font-headline text-title-md">WorkStudy OS</span>
+    </a>
+    <button type="button"
+            @onclick="HandleLogout"
+            class="px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="font-label text-label-sm">Log Out</span>
+    </button>
+</div>
+
+@code {
+    private void HandleLogout()
+    {
+        Api.Logout();
+        Nav.NavigateTo("/login");
+    }
+}

@@ -1,8 +1,17 @@
 @page "/not-found"
 @layout MainLayout
 
-<PageTitle>Not found</PageTitle>
+<PageTitle>Not found — WorkStudy OS</PageTitle>
 
-<h1>Page not found</h1>
-<p>The page you requested does not exist.</p>
-<a href="/">Go home</a>
+<header class="px-page-margin pt-5 pb-4 flex flex-col gap-3">
+    <AppShellTopBar />
+    <h1 class="font-display text-display-lg-mobile text-light-on-surface">Page not found</h1>
+</header>
+
+<main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-md">
+    <EmptyState Title="Nothing at this address" Message="Head back to your dashboard to view today's schedule.">
+        <a href="/" class="mt-2 inline-flex items-center justify-center bg-light-primary text-light-on-primary rounded-md px-5 py-3 font-label text-label-lg no-underline">
+            Go to dashboard
+        </a>
+    </EmptyState>
+</main>

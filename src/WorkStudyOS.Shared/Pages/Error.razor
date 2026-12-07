@@ -1,7 +1,16 @@
 @page "/Error"
 @layout MainLayout
 
-<PageTitle>Error</PageTitle>
+<PageTitle>Error — WorkStudy OS</PageTitle>
 
-<h1>Something went wrong</h1>
-<p>Please try again. If the problem persists, contact support.</p>
+<header class="px-page-margin pt-5 pb-4 flex flex-col gap-3">
+    <AppShellTopBar />
+    <h1 class="font-display text-display-lg-mobile text-light-on-surface">Something went wrong</h1>
+</header>
+
+<main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-md">
+    <div class="bg-light-error-container text-light-on-error-container rounded-lg p-4 flex flex-col gap-2">
+        <p class="font-title text-title-md">Unable to complete that action</p>
+        <p class="font-body text-body-sm">Please try again or return to your dashboard.</p>
+    </div>
+</main>

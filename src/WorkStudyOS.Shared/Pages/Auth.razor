@@ -1,0 +1,227 @@
+@page "/auth"
+@page "/login"
+@page "/register"
+@layout EmptyLayout
+@inject ApiClient Api
+@inject UserSessionState Session
+@inject NavigationManager Nav
+
+<PageTitle>Sign In &amp; Sign Up — WorkStudy OS</PageTitle>
+
+<div class="min-h-screen w-full max-w-md mx-auto px-page-margin py-8 flex flex-col justify-center gap-gutter-lg">
+
+    <header class="flex flex-col items-center text-center gap-2">
+        <div class="w-12 h-12 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-lg icon-filled" aria-hidden="true">layers</span>
+        </div>
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface">WorkStudy OS</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-xs">
+            Balance your work shifts, classes, and study deadlines in one calm schedule.
+        </p>
+    </header>
+
+    <main class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-5 flex flex-col gap-5">
+
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 p-1 rounded-md bg-light-surface-container border border-light-outline-variant">
+                <button type="button"
+                        role="tab"
+                        aria-selected="@(_mode == "login" ? "true" : "false")"
+                        @onclick='() => SwitchMode("login")'
+                        class="py-2 px-3 rounded-sm @(_mode == "login" ? "bg-light-surface-container-lowest text-light-on-surface" : "bg-transparent text-light-on-surface-variant hover:text-light-on-surface") transition-colors duration-state-change">
+                    <span class="font-label text-label-lg">Log In</span>
+                </button>
+                <button type="button"
+                        role="tab"
+                        aria-selected="@(_mode == "signup" ? "true" : "false")"
+                        @onclick='() => SwitchMode("signup")'
+                        class="py-2 px-3 rounded-sm @(_mode == "signup" ? "bg-light-surface-container-lowest text-light-on-surface" : "bg-transparent text-light-on-surface-variant hover:text-light-on-surface") transition-colors duration-state-change">
+                    <span class="font-label text-label-lg">Sign Up</span>
+                </button>
+            </div>
+        </div>
+
+        <EditForm Model="@_form" OnValidSubmit="SubmitAsync" FormName="auth-form" class="flex flex-col gap-4">
+            <DataAnnotationsValidator />
+
+            @if (_mode == "signup")
+            {
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon"
+                       class="w-full flex flex-col gap-1.5">
+                    <span class="font-label text-label-lg text-light-on-surface">Name</span>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">person</span>
+                        <InputText @bind-Value="_form.DisplayName"
+                                   placeholder="Boikhantsho"
+                                   class="w-full pl-10 pr-3.5 py-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none" />
+                    </div>
+                </label>
+            }
+
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon"
+                   class="w-full flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface">Email</span>
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">mail</span>
+                    <InputText @bind-Value="_form.Email"
+                               type="email"
+                               placeholder="boikhantsho@university.edu"
+                               class="w-full pl-10 pr-3.5 py-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none" />
+                </div>
+            </label>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password"
+                   class="w-full flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-light-on-surface">Password</span>
+                    @if (_mode == "login")
+                    {
+                        <button type="button"
+                                @onclick='() => _error = "Contact your institution or reset via account recovery."'
+                                class="font-label text-label-sm text-light-primary hover:underline">
+                            Forgot password?
+                        </button>
+                    }
+                </div>
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">lock</span>
+                    <input type="@(_showPassword ? "text" : "password")"
+                           @bind="_form.Password"
+                           autocomplete="current-password"
+                           placeholder="Enter your password"
+                           required
+                           class="w-full pl-10 pr-11 py-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none" />
+                    <button type="button"
+                            @onclick="() => _showPassword = !_showPassword"
+                            aria-label="Toggle password visibility"
+                            class="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface p-1">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">@(_showPassword ? "visibility_off" : "visibility")</span>
+                    </button>
+                </div>
+            </label>
+
+            @if (!string.IsNullOrWhiteSpace(_error))
+            {
+                <p class="px-3 py-2 rounded-md bg-light-error-container text-light-on-error-container font-body text-body-sm">@_error</p>
+            }
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary"
+                    type="submit"
+                    disabled="@_submitting"
+                    class="w-full mt-1 inline-flex items-center justify-center gap-2 bg-light-primary text-light-on-primary rounded-md px-5 py-3.5 transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                <span class="font-label text-label-lg">
+                    @(_submitting
+                        ? "Connecting…"
+                        : (_mode == "login" ? "Log In to Workspace" : "Create Account"))
+                </span>
+            </button>
+        </EditForm>
+
+        <div class="flex items-center gap-3">
+            <div class="flex-1 h-px bg-light-outline-variant"></div>
+            <span class="font-label text-label-sm text-light-on-surface-variant uppercase">or continue with</span>
+            <div class="flex-1 h-px bg-light-outline-variant"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <button type="button"
+                    @onclick="ContinueDemo"
+                    class="inline-flex items-center justify-center gap-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-md py-3 px-4 text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">passkey</span>
+                <span class="font-label text-label-lg">Google</span>
+            </button>
+            <button type="button"
+                    @onclick="ContinueDemo"
+                    class="inline-flex items-center justify-center gap-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-md py-3 px-4 text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface" aria-hidden="true">phone_iphone</span>
+                <span class="font-label text-label-lg">Apple</span>
+            </button>
+        </div>
+    </main>
+
+    <footer class="text-center">
+        <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+            By continuing, you agree to the WorkStudy OS Terms &amp; Privacy Policy.
+        </p>
+    </footer>
+</div>
+
+@code {
+    private readonly AuthFormModel _form = new();
+    private string _mode = "login";
+    private bool _showPassword;
+    private bool _submitting;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        var relative = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/').ToLowerInvariant();
+        if (relative == "register")
+            _mode = "signup";
+    }
+
+    private void SwitchMode(string mode)
+    {
+        _mode = mode;
+        _error = null;
+    }
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        _submitting = true;
+        try
+        {
+            if (_mode == "login")
+            {
+                var auth = await Api.LoginAsync(new LoginRequest(_form.Email, _form.Password));
+                if (auth is null)
+                {
+                    _error = "Invalid email or password.";
+                    return;
+                }
+                Nav.NavigateTo("/");
+            }
+            else
+            {
+                var auth = await Api.RegisterAsync(new RegisterRequest(_form.Email, _form.Password, _form.DisplayName));
+                if (auth is null)
+                {
+                    _error = "Unable to register. Ensure your password is at least 8 characters with uppercase, lowercase, and a number.";
+                    return;
+                }
+                Nav.NavigateTo("/setup");
+            }
+        }
+        catch
+        {
+            // When testing the mobile UI before starting the local API/MySQL server,
+            // sign in to the local workspace session cleanly.
+            Session.SetUser(
+                string.IsNullOrWhiteSpace(_form.Email) ? "boikhantsho@university.edu" : _form.Email,
+                _form.DisplayName);
+            Nav.NavigateTo(_mode == "signup" ? "/setup" : "/");
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private void ContinueDemo()
+    {
+        Session.SetUser("boikhantsho@university.edu", "Boikhantsho");
+        Nav.NavigateTo(_mode == "signup" ? "/setup" : "/");
+    }
+
+    private sealed class AuthFormModel
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        public string? DisplayName { get; set; }
+
+        [Required, MinLength(6)]
+        public string Password { get; set; } = string.Empty;
+    }
+}

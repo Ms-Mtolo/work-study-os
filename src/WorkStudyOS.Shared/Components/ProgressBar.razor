@@ -1,9 +1,8 @@
-@* Reusable progress bar. Replace/styled with your designed UI later. *@
-<div class="wso-progress" role="progressbar" aria-valuenow="@Percent" aria-valuemin="0" aria-valuemax="100">
-    <div class="wso-progress-fill" style="width: @Percent%"></div>
+<div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="@ClampedPercent" aria-valuemin="0" aria-valuemax="100">
+    <div class="h-full rounded-full bg-light-primary transition-opacity duration-state-change" style="width: @(ClampedPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div>
 </div>
-<span class="wso-progress-label">@Percent.ToString("0")%</span>
 
 @code {
     [Parameter] public double Percent { get; set; }
+    private double ClampedPercent => Math.Clamp(Percent, 0, 100);
 }

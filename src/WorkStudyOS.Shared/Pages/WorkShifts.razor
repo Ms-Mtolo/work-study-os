@@ -1,0 +1,155 @@
+@page "/work-shifts"
+@page "/availability"
+@inject ApiClient Api
+@inject UserSessionState Session
+
+<PageTitle>Work Shifts — WorkStudy OS</PageTitle>
+
+<!-- App Shell Header -->
+<header class="px-page-margin pt-5 pb-4 flex flex-col gap-3">
+    <AppShellTopBar />
+    <div class="flex items-baseline justify-between">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface">Work Shift</h1>
+        <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">@TotalWeeklyHours.ToString("0.#")h / week</span>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-md">
+
+    <!-- Week Summary Strip -->
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">date_range</span>
+            <span class="font-title text-title-md text-light-on-surface">This week</span>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-work-container text-on-work-container font-label text-label-sm">
+            @Session.LocalShifts.Count @(Session.LocalShifts.Count == 1 ? "shift" : "shifts")
+        </span>
+    </div>
+
+    <!-- Day Group Cards -->
+    @foreach (var shift in Session.LocalShifts)
+    {
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+                 class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+            <header class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-work-container text-on-work-container font-label text-label-sm">@shift.DayLabel</span>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">@shift.Hours.ToString("0.#")h</span>
+            </header>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-DEFAULT bg-work-container text-on-work-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">@shift.Icon</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="font-title text-title-md text-light-on-surface">@shift.Title</h2>
+                    <p class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">@shift.FormattedRange</p>
+                </div>
+            </div>
+        </article>
+    }
+
+    @if (_showAddForm)
+    {
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Add work shift</h2>
+
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg text-light-on-surface">Shift title</span>
+                <input type="text" @bind="_newTitle" placeholder="e.g. Retail shift"
+                       class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md outline-none focus:border-light-primary" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Day</span>
+                    <select @bind="_newDay"
+                            class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md">
+                        @foreach (var d in Enum.GetValues<DayOfWeek>())
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Travel (mins)</span>
+                    <input type="number" min="0" max="180" @bind="_newTravelMins"
+                           class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">Start</span>
+                    <input type="time" value="@_newStart" @onchange="e => _newStart = e.Value?.ToString() ?? _newStart"
+                           class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-lg text-light-on-surface">End</span>
+                    <input type="time" value="@_newEnd" @onchange="e => _newEnd = e.Value?.ToString() ?? _newEnd"
+                           class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-md tabular-nums" />
+                </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button type="button" @onclick="() => _showAddForm = false"
+                        class="inline-flex items-center justify-center bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant rounded-md px-4 py-3 font-label text-label-lg">
+                    Cancel
+                </button>
+                <button type="button" @onclick="SaveShiftAsync"
+                        class="inline-flex items-center justify-center bg-light-primary text-light-on-primary rounded-md px-4 py-3 font-label text-label-lg">
+                    Save shift
+                </button>
+            </div>
+        </section>
+    }
+    else
+    {
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon"
+                type="button"
+                @onclick="() => _showAddForm = true"
+                class="w-full mt-1 inline-flex items-center justify-center gap-2 bg-light-primary text-light-on-primary rounded-md px-5 py-3.5 transition-opacity duration-state-change hover:opacity-90">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg">Add shift</span>
+        </button>
+    }
+
+</main>
+
+@code {
+    private bool _showAddForm;
+    private string _newTitle = "Retail shift";
+    private DayOfWeek _newDay = DayOfWeek.Thursday;
+    private string _newStart = "14:00";
+    private string _newEnd = "19:00";
+    private int _newTravelMins = 30;
+
+    private double TotalWeeklyHours => Session.LocalShifts.Sum(s => s.Hours);
+
+    private async Task SaveShiftAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newTitle)) return;
+
+        var start = TimeSpan.TryParse(_newStart, out var s) ? s : new TimeSpan(14, 0, 0);
+        var end = TimeSpan.TryParse(_newEnd, out var e) && e > start ? e : start.Add(TimeSpan.FromHours(4));
+
+        var item = new ShiftItem(_newDay.ToString(), _newDay, _newTitle.Trim(), "work", start, end, Math.Max(0, _newTravelMins));
+        Session.AddShift(item);
+
+        if (Api.IsAuthenticated)
+        {
+            var isoDay = _newDay == DayOfWeek.Sunday ? 7 : (int)_newDay;
+            try
+            {
+                await Api.AddWorkScheduleAsync(new WorkScheduleCreateRequest(
+                    item.Title, new List<int> { isoDay }, start, end));
+            }
+            catch
+            {
+                // Local state already updated.
+            }
+        }
+
+        _showAddForm = false;
+    }
+}

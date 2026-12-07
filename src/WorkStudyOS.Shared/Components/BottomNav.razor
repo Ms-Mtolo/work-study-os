@@ -1,0 +1,59 @@
+@implements IDisposable
+@inject NavigationManager Nav
+
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-2 py-2 safe-bottom-dock grid grid-cols-5 z-30">
+    @foreach (var tab in _tabs)
+    {
+        var active = IsActive(tab);
+        <button type="button"
+                @onclick="() => Navigate(tab.Href)"
+                aria-current="@(active ? "page" : null)"
+                class="@(active
+                    ? "flex flex-col items-center gap-1 py-1 text-light-primary"
+                    : "flex flex-col items-center gap-1 py-1 text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change")">
+            <span class="material-symbols-outlined text-headline-md @(active ? "icon-filled" : string.Empty)" aria-hidden="true">@tab.Icon</span>
+            <span class="font-label text-label-sm">@tab.Label</span>
+        </button>
+    }
+</nav>
+
+@code {
+    private sealed record NavTab(string Label, string Icon, string Href, string[] Aliases);
+
+    private static readonly NavTab[] _tabs =
+    {
+        new("Dash", "home", "/", new[] { "", "/", "dashboard" }),
+        new("Work Shift", "work", "/work-shifts", new[] { "work-shifts", "availability" }),
+        new("Calendar", "calendar_today", "/calendar", new[] { "calendar" }),
+        new("Schedule", "checklist", "/schedule", new[] { "schedule", "planner", "assessments" }),
+        new("Profile", "person", "/profile", new[] { "profile" })
+    };
+
+    private string _currentPath = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        UpdateCurrentPath();
+        Nav.LocationChanged += HandleLocationChanged;
+    }
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        UpdateCurrentPath();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateCurrentPath()
+    {
+        _currentPath = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/').ToLowerInvariant();
+    }
+
+    private bool IsActive(NavTab tab) => tab.Aliases.Contains(_currentPath);
+
+    private void Navigate(string href) => Nav.NavigateTo(href);
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= HandleLocationChanged;
+    }
+}
