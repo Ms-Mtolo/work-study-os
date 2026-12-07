@@ -1,0 +1,122 @@
+/* ==========================================================================
+   WorkStudy OS — Canonical Design Tokens
+   Shared across Blazor WebAssembly & .NET MAUI Blazor Hybrid (Android / iOS)
+   ========================================================================== */
+
+:root {
+  /* Domain Categories */
+  --color-study-container: #D1FAE5;
+  --color-on-study-container: #064E3B;
+  --color-work-container: #FEF3C7;
+  --color-on-work-container: #78350F;
+  --color-class-container: #E0E7FF;
+  --color-on-class-container: #312E81;
+
+  /* Light Palette (Default) */
+  --color-primary: #003441;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #0F4C5C;
+  --color-on-primary-container: #DCF5FF;
+
+  --color-secondary: #A04100;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FFDBCC;
+  --color-on-secondary-container: #5E2300;
+
+  --color-tertiary: #482700;
+  --color-on-tertiary: #FFFFFF;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-background: #F9F9FA;
+  --color-on-background: #191C1D;
+  --color-surface: #F9F9FA;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F3F4F5;
+  --color-surface-container: #EDEEEF;
+  --color-surface-container-high: #E7E8E9;
+  --color-on-surface: #191C1D;
+  --color-surface-variant: #DCE4E7;
+  --color-on-surface-variant: #40484B;
+
+  --color-outline: #70787C;
+  --color-outline-variant: #C0C8CB;
+
+  /* Typography Families */
+  --font-display: "Afacad Flux", system-ui, -apple-system, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Rhythm (4px / 8px grid) */
+  --space-gutter-xs: 4px;
+  --space-gutter-sm: 8px;
+  --space-gutter-md: 16px;
+  --space-gutter-lg: 24px;
+  --space-gutter-xl: 32px;
+  --space-page-margin: 20px;
+  --space-section: 24px;
+  --space-dock-clearance: 84px;
+  --layout-max-width: 480px;
+
+  /* Shape Radii */
+  --radius-sm: 8px;
+  --radius-default: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Ambient Elevation (reserved for bottom dock & modal sheets) */
+  --shadow-floating: 0 4px 20px rgba(0, 20, 28, 0.08);
+
+  /* Motion */
+  --motion-state-change: 120ms ease-out;
+  --motion-surface-enter: 240ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-surface-exit: 160ms cubic-bezier(0.3, 0, 1, 1);
+}
+
+[data-theme="dark"] {
+  --color-primary: #9ACEE1;
+  --color-on-primary: #003542;
+  --color-primary-container: #0F4C5C;
+  --color-on-primary-container: #DCF5FF;
+
+  --color-secondary: #FFB693;
+  --color-on-secondary: #562000;
+  --color-secondary-container: #7A3000;
+  --color-on-secondary-container: #FFDBCC;
+
+  --color-tertiary: #F3BC87;
+  --color-on-tertiary: #492901;
+
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+
+  --color-background: #111415;
+  --color-on-background: #E1E2E4;
+  --color-surface: #111415;
+  --color-surface-container-lowest: #0C0F10;
+  --color-surface-container-low: #191C1D;
+  --color-surface-container: #1D2021;
+  --color-surface-container-high: #282A2B;
+  --color-on-surface: #E1E2E4;
+  --color-surface-variant: #40484B;
+  --color-on-surface-variant: #C0C8CB;
+
+  --color-outline: #8A9295;
+  --color-outline-variant: #40484B;
+}
+
+/* Tabular numeral utility for schedules, durations, and metrics */
+.wso-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
