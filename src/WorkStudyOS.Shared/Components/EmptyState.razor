@@ -1,0 +1,15 @@
+@* Friendly empty state for lists with no data yet. *@
+<div class="wso-empty">
+    <p class="wso-empty-title">@Title</p>
+    @if (!string.IsNullOrWhiteSpace(Message))
+    {
+        <p class="wso-empty-message">@Message</p>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Nothing here yet";
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

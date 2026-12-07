@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+
+<div class="wso-shell">
+    <header class="wso-header">
+        <a class="wso-brand" href="/">WorkStudy OS</a>
+        <span class="wso-tagline">Study around your work shifts, not instead of it.</span>
+    </header>
+    <div class="wso-body">
+        <nav class="wso-nav">
+            <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="/dashboard">Dashboard</NavLink>
+            <NavLink href="/availability">Availability</NavLink>
+            <NavLink href="/subjects">Subjects</NavLink>
+            <NavLink href="/assessments">Assessments</NavLink>
+            <NavLink href="/planner">Planner</NavLink>
+            <NavLink href="/login">Login</NavLink>
+            <NavLink href="/register">Register</NavLink>
+        </nav>
+        <main class="wso-main">
+            @Body
+        </main>
+    </div>
+</div>

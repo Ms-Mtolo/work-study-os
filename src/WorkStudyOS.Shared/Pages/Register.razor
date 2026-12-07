@@ -1,0 +1,58 @@
+@page "/register"
+@inject ApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Register — WorkStudy OS</PageTitle>
+
+<h1>Create your account</h1>
+
+<EditForm Model="@_model" OnValidSubmit="DoRegister" FormName="register">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <label class="wso-label">Email</label>
+    <InputText class="wso-input" @bind-Value="_model.Email" />
+
+    <label class="wso-label">Display name (optional)</label>
+    <InputText class="wso-input" @bind-Value="_model.DisplayName" />
+
+    <label class="wso-label">Password (min 8 chars, upper + lower + digit)</label>
+    <InputText class="wso-input" type="password" @bind-Value="_model.Password" />
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <p class="wso-error">@_error</p>
+    }
+
+    <button class="wso-btn" type="submit">Register</button>
+</EditForm>
+
+<p>Already have an account? <a href="/login">Login</a></p>
+
+@code {
+    private readonly RegisterFormModel _model = new();
+    private string? _error;
+
+    private async Task DoRegister()
+    {
+        _error = null;
+        var auth = await Api.RegisterAsync(new RegisterRequest(_model.Email, _model.Password, _model.DisplayName));
+        if (auth is null)
+        {
+            _error = "Registration failed. Check your email and password requirements.";
+            return;
+        }
+        Nav.NavigateTo("/dashboard");
+    }
+
+    private sealed class RegisterFormModel
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        public string? DisplayName { get; set; }
+
+        [Required, MinLength(8)]
+        public string Password { get; set; } = string.Empty;
+    }
+}

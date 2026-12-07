@@ -1,0 +1,9 @@
+@* Reusable progress bar. Replace/styled with your designed UI later. *@
+<div class="wso-progress" role="progressbar" aria-valuenow="@Percent" aria-valuemin="0" aria-valuemax="100">
+    <div class="wso-progress-fill" style="width: @Percent%"></div>
+</div>
+<span class="wso-progress-label">@Percent.ToString("0")%</span>
+
+@code {
+    [Parameter] public double Percent { get; set; }
+}

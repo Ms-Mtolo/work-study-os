@@ -1,0 +1,72 @@
+@page "/dashboard"
+@inject ApiClient Api
+
+<PageTitle>Dashboard — WorkStudy OS</PageTitle>
+
+<h1>Dashboard</h1>
+
+@if (_dashboard is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <section>
+        <h2>This week</h2>
+        <p>Completed: @_dashboard.CompletedThisWeek · Missed: @_dashboard.MissedThisWeek</p>
+    </section>
+
+    <section>
+        <h2>Upcoming assessments</h2>
+        @if (_dashboard.UpcomingAssessments.Count == 0)
+        {
+            <EmptyState Title="No upcoming assessments" Message="Add an exam or assignment to see it here." />
+        }
+        else
+        {
+            <ul>
+                @foreach (var a in _dashboard.UpcomingAssessments)
+                {
+                    <li><strong>@a.Title</strong> — @a.DueDate.ToString("dd MMM yyyy")</li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section>
+        <h2>Next study sessions</h2>
+        @if (_dashboard.UpcomingSessions.Count == 0)
+        {
+            <EmptyState Title="No sessions planned yet" Message="Generate a plan from the Planner page." />
+        }
+        else
+        {
+            <ul>
+                @foreach (var s in _dashboard.UpcomingSessions)
+                {
+                    <li>@s.Start.ToString("ddd dd MMM HH:mm") — @s.SubjectName @s.TopicTitle (@s.Status)</li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section>
+        <h2>Progress by subject</h2>
+        <div class="wso-grid">
+            @foreach (var p in _dashboard.ProgressBySubject)
+            {
+                <SubjectCard Subject="@(new SubjectResponse(p.SubjectId, p.SubjectName, null, null, null))" Percent="@p.CompletionPercent" />
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private DashboardResponse? _dashboard;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _dashboard = await Api.GetDashboardAsync(); }
+        catch { _dashboard = new DashboardResponse(new List<AssessmentResponse>(), new List<StudySessionResponse>(), new List<SubjectProgressResponse>(), 0, 0); }
+    }
+}
